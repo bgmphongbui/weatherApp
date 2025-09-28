@@ -59,14 +59,14 @@ class WeatherUpdateService : Service() {
         val channel = NotificationChannel(
             channelId,
             "Weather Update Service",
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_HIGH
         )
         notificationManager.createNotificationChannel(channel)
 
         val notification = NotificationCompat.Builder(this, channelId)
             .setContentTitle("Weather updating...")
             .setContentText("Updating weather in background")
-            .setSmallIcon(R.drawable.cloudy)
+            .setSmallIcon(R.drawable.party_cloudy)
             .build()
 
         startForeground(1, notification)

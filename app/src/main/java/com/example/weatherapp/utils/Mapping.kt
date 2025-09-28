@@ -4,7 +4,6 @@ import com.example.weatherapp.model.weather.CurrentWeatherEntity
 import com.example.weatherapp.model.weather.DailyEntity
 import com.example.weatherapp.model.weather.HourlyEntity
 import com.example.weatherapp.view.item.Current
-import com.example.weatherapp.view.item.Day
 import com.example.weatherapp.view.item.Forecast
 import com.example.weatherapp.view.item.ForecastDay
 import com.example.weatherapp.view.item.Hour
@@ -16,11 +15,11 @@ Forecast -> list Forecast Day
  */
 fun ForecastDay.toDayEntity(): DailyEntity {
     return DailyEntity(
-        dateEpoch = this.day.dateEpoch,
+        dateEpoch = this.date_epoch,
         avgtemp_c = this.day.avgtemp_c,
         minTemp = this.day.mintemp_c,
         maxTemp = this.day.maxtemp_c,
-        icon = this.day.icon ?: "//cdn.weatherapi.com/weather/64x64/day/113.png"
+        icon = this.day.condition.icon
     )
 }
 

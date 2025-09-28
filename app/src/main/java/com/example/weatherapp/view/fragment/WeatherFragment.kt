@@ -7,7 +7,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
@@ -18,7 +17,9 @@ import com.example.weatherapp.R
 import com.example.weatherapp.constant.AppConstant.LOCATION
 import com.example.weatherapp.data.database.WeatherDatabase
 import com.example.weatherapp.di.WeatherRepositoryInstance
+import com.example.weatherapp.view.adapter.DailyForecastAdapter
 import com.example.weatherapp.view.adapter.HourlyForecastAdapter
+import com.example.weatherapp.view.item.ItemDaily
 import com.example.weatherapp.view.item.ItemHourly
 import com.example.weatherapp.viewmodel.WeatherViewModel
 import com.example.weatherapp.viewmodel.WeatherViewModelFactory
@@ -38,18 +39,27 @@ import java.util.Locale
 //    }
 //}
 fun getIconRes(iconUrl: String?): Int {
-    if (iconUrl == null) return R.drawable.sun
+    if (iconUrl.isNullOrEmpty()) return R.drawable.baseline_error_24
 
     return when {
-        iconUrl.contains("176") -> R.drawable.cloudy
-        iconUrl.contains("293") -> R.drawable.rainy_day
-        iconUrl.contains("353") -> R.drawable.rainy_day
-        iconUrl.contains("266") -> R.drawable.baseline_error_24
-        iconUrl.contains("302") -> R.drawable.storm
-        iconUrl.contains("113") -> R.drawable.sun // thường là clear
-        else -> R.drawable.baseline_error_24
+        iconUrl.contains("113") -> R.drawable.sun                  // Clear / Sunny
+        iconUrl.contains("116") -> R.drawable.party_cloudy        // Partly cloudy
+        iconUrl.contains("119") || iconUrl.contains("122") -> R.drawable.cloudy // Cloudy / Overcast
+        iconUrl.contains("143") || iconUrl.contains("248") || iconUrl.contains("260") -> R.drawable.fog // Mist / Fog
+        iconUrl.contains("176") || iconUrl.contains("263") || iconUrl.contains("266") ||
+                iconUrl.contains("293") || iconUrl.contains("296") || iconUrl.contains("299") ||
+                iconUrl.contains("302") || iconUrl.contains("308") -> R.drawable.rainy_day // Light to heavy rain
+        iconUrl.contains("281") || iconUrl.contains("284") ||
+                iconUrl.contains("317") || iconUrl.contains("320") -> R.drawable.sleet // Sleet / Freezing drizzle
+        iconUrl.contains("179") || iconUrl.contains("326") || iconUrl.contains("332") ||
+                iconUrl.contains("338") || iconUrl.contains("368") || iconUrl.contains("371") ||
+                iconUrl.contains("395") -> R.drawable.snow // Snow
+        iconUrl.contains("200") || iconUrl.contains("386") || iconUrl.contains("389") || iconUrl.contains("356")-> R.drawable.storm // Thunderstorm
+        iconUrl.contains("moon") -> R.drawable.moon // Optional: use moon for night clear
+        else -> R.drawable.baseline_error_24 // Fallback icon
     }
 }
+
 
 fun formatTime(epoch: Long): String {
     val sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
@@ -166,7 +176,6 @@ class WeatherFragment : Fragment(R.layout.fragment_weather) {
             // Cập nhật UI
         }
 
-
     }
 
     @SuppressLint("SetTextI18n")
@@ -182,6 +191,7 @@ class WeatherFragment : Fragment(R.layout.fragment_weather) {
 
         viewModel.hourlyWeather.observe(viewLifecycleOwner) { hourlyList ->
             val recyclerView = view.findViewById<RecyclerView>(R.id.layout_hourly_forecast)
+
             recyclerView.layoutManager =
                 LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
             val forecastList = hourlyList?.map {
@@ -191,29 +201,47 @@ class WeatherFragment : Fragment(R.layout.fragment_weather) {
         }
 
         viewModel.dailyWeather.observe(viewLifecycleOwner) { dailyList ->
-            val container = view.findViewById<LinearLayout>(R.id.layoutCardContainer)
-            container.removeAllViews()
-            val inflater = LayoutInflater.from(requireContext())
+            val recyclerView = view.findViewById<RecyclerView>(R.id.layout_daily_forecast)
             if (dailyList != null) {
                 val today = dailyList[0]
                 val dayOfWeek = formatDayOfWeek(today.dateEpoch)
                 val minTemp = today.minTemp
                 val maxTemp = today.maxTemp
                 val textLocation = view.findViewById<TextView>(R.id.text_location)
-                textLocation.text="$dayOfWeek, $LOCATION\nMax: $maxTemp'C     Min: $minTemp'C"
-
-                for (item in dailyList) {
-                    val itemView = inflater.inflate(R.layout.card_weather_day, container, false)
-                    itemView.findViewById<TextView>(R.id.temperature_daily).text =
-                        "${item.avgtemp_c}°C"
-                    itemView.findViewById<ImageView>(R.id.weather_daily)
-                        .setImageResource(getIconRes(item.icon))
-                    itemView.findViewById<TextView>(R.id.days_of_week).text =
-                        formatDate(item.dateEpoch)
-                    container.addView(itemView)
-                }
+                textLocation.text = "$dayOfWeek, $LOCATION\nMax: $maxTemp'C     Min: $minTemp'C"
             }
+            recyclerView.layoutManager =
+                LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+            val forecastList = dailyList?.map {
+                ItemDaily("${it.avgtemp_c}°C", getIconRes(it.icon), formatDayOfWeek(it.dateEpoch))
+            }
+            recyclerView.adapter = DailyForecastAdapter(forecastList)
         }
+
+//        viewModel.dailyWeather.observe(viewLifecycleOwner) { dailyList ->
+//            val container = view.findViewById<LinearLayout>(R.id.layout_daily_forecast)
+//            container.removeAllViews()
+//            val inflater = LayoutInflater.from(requireContext())
+//            if (dailyList != null) {
+//                val today = dailyList[0]
+//                val dayOfWeek = formatDayOfWeek(today.dateEpoch)
+//                val minTemp = today.minTemp
+//                val maxTemp = today.maxTemp
+//                val textLocation = view.findViewById<TextView>(R.id.text_location)
+//                textLocation.text="$dayOfWeek, $LOCATION\nMax: $maxTemp'C     Min: $minTemp'C"
+//
+//                for (item in dailyList) {
+//                    val itemView = inflater.inflate(R.layout.card_weather_day, container, false)
+//                    itemView.findViewById<TextView>(R.id.temperature_daily).text =
+//                        "${item.avgtemp_c}°C"
+//                    itemView.findViewById<ImageView>(R.id.weather_daily)
+//                        .setImageResource(getIconRes(item.icon))
+//                    itemView.findViewById<TextView>(R.id.days_of_week).text =
+//                        formatDate(item.dateEpoch)
+//                    container.addView(itemView)
+//                }
+//            }
+//        }
     }
 
     fun formatDayOfWeek(epochSeconds: Long): String {

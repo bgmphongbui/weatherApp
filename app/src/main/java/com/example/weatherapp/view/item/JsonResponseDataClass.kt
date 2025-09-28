@@ -20,6 +20,7 @@ data class Forecast(
 data class get 2 thuoc tinh trong json: day and list<Hour>
  */
 data class ForecastDay(
+    val date_epoch: Long,
     val day: Day,
     val hour: List<Hour>
 )
@@ -28,11 +29,10 @@ data class ForecastDay(
 data class lay thuoc tinh Day trong json: date, min, max, avg, condition
  */
 data class Day(
-    val dateEpoch: Long,
     val maxtemp_c: Double,
     val mintemp_c: Double,
     val avgtemp_c: Double,
-    val icon:String?
+    val condition: Condition
 )
 
 /*
