@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/mainFragment">
+    <fragment
+        android:id="@+id/mainFragment"
+        android:name="com.example.weatherapp.view.fragment.MainFragment"
+        android:label="Main" />
+
+    <fragment
+        android:id="@+id/noteFragment"
+        android:name="com.example.weatherapp.view.fragment.NoteFragment"
+        android:label="ListNote" />
+
+    <fragment
+        android:id="@+id/dailyJournalFragment"
+        android:name="com.example.weatherapp.view.fragment.DailyJournalFragment"
+        android:label="Detail" />
+
+    <action
+        android:id="@+id/action_noteFragment_to_dailyJournalFragment"
+        app:destination="@id/dailyJournalFragment"
+        app:enterAnim="@anim/slide_in_right"
+        app:exitAnim="@anim/slide_out_left"
+        app:popEnterAnim="@anim/slide_in_left"
+        app:popExitAnim="@anim/slide_out_right">
+        <argument
+            android:name="noteTitle"
+            app:argType="string" />
+        <argument
+            android:name="noteContent"
+            app:argType="string" />
+    </action>
+
+</navigation>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="@android:color/transparent"
+    android:padding="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@drawable/bg_gradient"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="10dp">
+
+        <!-- Icon thời tiết lớn -->
+        <ImageView
+            android:id="@+id/image_weather_main"
+            android:layout_width="120dp"
+            android:layout_height="120dp"
+            android:contentDescription="Weather Icon"
+            android:scaleType="fitXY"
+            android:src="@drawable/cloudy" />
+
+        <!-- Nhiệt độ hiện tại -->
+        <TextView
+            android:id="@+id/text_temperature"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="19°"
+            android:textColor="@android:color/white"
+            android:textSize="64sp"
+            android:textStyle="bold" />
+
+        <!-- Địa điểm + max min -->
+
+        <!-- Dự báo theo giờ -->
+        <TextView
+            android:id="@+id/text_location"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="Mon, Ha Noi\nMax: 24°   Min: 18°"
+            android:textColor="@android:color/white"
+            android:textSize="16sp" />
+
+        <!-- Dự báo 7 ngày -->
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/layout_hourly_forecast"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:gravity="center"
+            android:orientation="horizontal"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            tools:itemCount="10"
+            tools:listitem="@layout/item_hourly">
+
+        </androidx.recyclerview.widget.RecyclerView>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start"
+            android:layout_marginTop="32dp"
+            android:padding="16dp"
+            android:text="Dự báo 7 ngày"
+            android:textColor="@android:color/white"
+            android:textSize="24dp"
+            android:textStyle="bold" />
+
+        <TableLayout
+            android:id="@+id/frameForecastContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="8dp">
+
+            <TableRow>
+                <!-- Nút Prev bên trái, căn giữa theo chiều dọc -->
+                <ImageButton
+                    android:id="@+id/btnPrev"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center_vertical|start"
+                    android:layout_marginStart="2dp"
+                    android:background="@android:color/transparent"
+                    android:src="@drawable/back_day"
+                    app:tint="@android:color/white" />
+
+                <!-- HorizontalScrollView ở giữa -->
+                <HorizontalScrollView
+                    android:id="@+id/weather_in_week"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:layout_weight="1"
+                    android:overScrollMode="never"
+                    android:scrollbars="none">
+
+                    <LinearLayout
+                        android:id="@+id/layoutCardContainer"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        tools:listitem="@layout/card_weather_day" />
+                </HorizontalScrollView>
+
+                <!-- Nút Next bên phải, căn giữa theo chiều dọc -->
+                <ImageButton
+                    android:id="@+id/btnNext"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="center_vertical|end"
+                    android:layout_marginEnd="2dp"
+                    android:background="@android:color/transparent"
+                    android:src="@drawable/next_day"
+                    app:tint="@android:color/white" />
+            </TableRow>
+        </TableLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
+
